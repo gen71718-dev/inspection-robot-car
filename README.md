@@ -1,7 +1,7 @@
 # 室内巡检避障机器车（ROS2 Nav2 + ESP32 + 香橙派）
 
 > 15 天实作作品：**ESP32 差速底盘（编码器闭环 + 500ms 看门狗）→ 香橙派 Zero2 串口桥 → WSL2 ROS2 Humble（slam_toolbox 建图 / AMCL 定位 / Nav2 自主导航避障）**。
-> 已完成实车建图、Nav2 自主导航与断链停车验证；YOLO 视觉感知与语音交互不在本次交付范围内。
+> 已完成实车建图、Nav2 自主导航与断链停车验证；YOLO 视觉感知可基于已验证的摄像头与现有 ROS2 链路扩展实现。
 
 ## 架构
 
@@ -38,7 +38,7 @@
 | 实车导航 D2 | ✅ | AMCL + Nav2，2D Pose Estimate → Nav2 Goal，录像见仓库 demos |
 | 断链停车 D3 | ✅ | 停发 `/cmd_vel` 0.4s 归零 + ESP32 500ms 看门狗，录像见仓库 demos |
 | 仿真复现（WSL + Gazebo/TurtleBot3） | ✅ | `scripts/00~07.bat` + `scripts/wsl/*.sh` |
-| YOLO 感知 / 巡逻 / 语音 | ⬜ | 本次不做，目录中已移除相关试验代码 |
+| YOLO 视觉感知 | 可扩展 | 摄像头已验收（UVC 640×480@18fps），可在现有 ROS2 链路实现 YOLO 目标检测与语义避障；本次未接入代码 |
 
 ## 硬件与接线
 
@@ -66,7 +66,7 @@ scripts/serial_ctrl.py       Windows 串口调试工具
 maps/real_home/              实车建图结果（real_home.pgm/.yaml）
 maps/map_lab_1205/           仿真 Gazebo 地图
 docs/项目技术记录.md          技术记录与踩坑总结
-docs/机器人项目方案-SLAM避障YOLO.md  初始 15 天方案与排期（含未实施的 YOLO/语音规划）
+docs/机器人项目方案-SLAM避障YOLO.md  初始 15 天方案与排期（含 YOLO 视觉感知规划）
 docs/portfolio/photos/       实物照片与演示视频
 tools/orangepi-net/          香橙派刷机/网络/热点/验收辅助脚本（Pi 侧）
 ```
@@ -105,14 +105,35 @@ tools/orangepi-net/          香橙派刷机/网络/热点/验收辅助脚本（
 
 ## 演示素材
 
-- 照片：`docs/portfolio/photos/01_整车45度.jpg` … `06_USB拓扑特写.jpg`（6 张）
-- 视频：
-  - `docs/portfolio/demos/D1_实车建图.mp4`（155s，RViz 地图成形 + 遥控建图）
-  - `docs/portfolio/demos/D2_实车导航避障.mp4`（180s，Nav2 导航过程）
-  - `docs/portfolio/demos/D3_断链停车.mp4`（断链/看门狗停车验证）
+### 实物照片
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/portfolio/photos/01_整车45度.jpg" alt="整车45度"><br>整车 45°</td>
+    <td width="33%"><img src="docs/portfolio/photos/02_顶部俯拍.jpg" alt="顶部俯拍"><br>顶部俯拍</td>
+    <td width="33%"><img src="docs/portfolio/photos/03_车头特写.jpg" alt="车头特写"><br>车头特写</td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/portfolio/photos/04_车底侧面.jpg" alt="车底侧面"><br>车底侧面</td>
+    <td width="33%"><img src="docs/portfolio/photos/05_电控区特写.jpg" alt="电控区特写"><br>电控区特写</td>
+    <td width="33%"><img src="docs/portfolio/photos/06_USB拓扑特写.jpg" alt="USB拓扑特写"><br>USB 拓扑特写</td>
+  </tr>
+</table>
+
+### 演示视频
+
+点击封面图打开视频：
+
+<table>
+  <tr>
+    <td width="33%"><a href="docs/portfolio/demos/D1_实车建图.mp4"><img src="docs/portfolio/demos/covers/D1_cover.jpg" alt="D1 实车建图"></a><br><b>D1 实车建图</b>（155s）<br>slam_toolbox 建图 + 遥控走图</td>
+    <td width="33%"><a href="docs/portfolio/demos/D2_实车导航避障.mp4"><img src="docs/portfolio/demos/covers/D2_cover.jpg" alt="D2 实车导航避障"></a><br><b>D2 实车导航避障</b>（180s）<br>AMCL + Nav2 自主导航</td>
+    <td width="33%"><a href="docs/portfolio/demos/D3_断链停车.mp4"><img src="docs/portfolio/demos/covers/D3_cover.jpg" alt="D3 断链停车"></a><br><b>D3 断链停车</b>（186s）<br>断链 / 看门狗停车验证</td>
+  </tr>
+</table>
 
 ## 已知问题与后续
 
 - **LD06 雷达链路曾出现无数据**：`04_lidar_check.bat` 自检返回 `L,0,0`（ESP32 UART2 收不到雷达字节），需检查雷达供电/转动及 TX→GPIO16 接线；D1/D2 素材在雷达正常时录制。
 - `real_home` 地图外墙不够连续，重新建图可获得更干净的图。
-- 未做：YOLO 视觉感知、巡逻路线状态机、语音交互。
+- 后续可扩展：YOLO 视觉感知（摄像头已验收、ROS2 链路已就绪）、巡逻路线状态机。
