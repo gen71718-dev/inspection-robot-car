@@ -1,0 +1,30 @@
+# Python / IDE
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+*.iml
+
+# 日志与构建产物
+*.log
+build/
+dist/
+firmware/**/.pio/
+.pio/
+
+# 本地运行/缓存/原始下载（不属于源码）
+logs/
+downloads/
+tools/platformio/
+tools/arduino-cli/
+tools/arduino-data/
+*.7z
+*.img
+*.exe
+
+# 大型原始视频母带（仓库里保留压缩后的 .mp4）
+*.MOV
+
+# 系统垃圾
+.DS_Store
+Thumbs.db

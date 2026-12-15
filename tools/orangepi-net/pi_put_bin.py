@@ -1,0 +1,27 @@
+import os
+import sys
+import paramiko
+
+HOST = os.environ.get("PI_HOST", "192.168.137.50")
+USER = os.environ.get("PI_USER", "orangepi")
+PASS = os.environ.get("PI_PASS", "orangepi")
+
+local = sys.argv[1]
+remote = sys.argv[2]
+
+with open(local, "rb") as f:
+    data = f.read()
+
+c = paramiko.SSHClient()
+c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+c.connect(HOST, username=USER, password=PASS, timeout=8, banner_timeout=8, auth_timeout=8)
+
+stdin, stdout, stderr = c.exec_command("cat > " + remote, timeout=60)
+stdin.write(data)
+stdin.channel.shutdown_write()
+rc = stdout.channel.recv_exit_status()
+c.close()
+if rc != 0:
+    print("UPLOAD_FAILED rc=%d" % rc)
+    sys.exit(rc)
+print("UPLOADED " + remote + " (" + str(len(data)) + " bytes)")
